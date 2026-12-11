@@ -20,19 +20,48 @@ public class NearFarInteractor : MonoBehaviour
         BindInputActions();
     }
 
-    private void Update() => ShowLaser();
+    private void Update()
+    {
+        Raycast();
+        ShowLaser();
+    }
+
     private void OnDisable() => UnbindInputActions();
 
-    private void ShowLaser()
+    private void Raycast()
     {
         Ray ray = new Ray(transform.position, transform.forward);
 
-        _lineRenderer.positionCount = 20;
+        if (!Physics.Raycast(ray, out RaycastHit hit, 10f, _layerMask))
+        {
+            SetColor(Color.red, Color.red);
+            _hoveredInteractable = null;
+            return;
+        }
 
+        SetColor(Color.white, Color.white);
+        _hoveredInteractable = hit.collider.transform;
+    }
+
+    private void ShowLaser()
+    {
         Vector3 startPosition = _lineRenderer.transform.position;
         Vector3 endPosition = _lineRenderer.transform.position + transform.forward * 2f;
 
+        if (_hoveredInteractable != null) endPosition = _hoveredInteractable.transform.position;
+
         _previousPositions[_index] = endPosition;
+
+        if (_selectedInteractable != null)
+        {
+            _lineRenderer.gameObject.SetActive(false);
+            AddIndex();
+            return;
+        }
+        else
+        {
+            _lineRenderer.gameObject.SetActive(true);
+        }
 
         _lineRenderer.SetPosition(0, startPosition);
 
@@ -46,19 +75,7 @@ public class NearFarInteractor : MonoBehaviour
             _lineRenderer.SetPosition(i, Vector3.Lerp(p1, p2, (float)(i - startIndex) / (_lineRenderer.positionCount - startIndex)));
         }
 
-        _index++;
-
-        if (_index == _previousPositions.Length) _index = 0;
-
-        if (!Physics.Raycast(ray, out RaycastHit hit, 10f, _layerMask))
-        {
-            SetColor(Color.red, Color.red);
-            _hoveredInteractable = null;
-            return;
-        }
-
-        SetColor(Color.white, Color.white);
-        _hoveredInteractable = hit.collider.transform;
+        AddIndex();
     }
 
     private void SetColor(Color startColor, Color endColor)
@@ -95,10 +112,18 @@ public class NearFarInteractor : MonoBehaviour
         _selectedInteractable.GetComponent<GrabInteractable>().Drop();
         _selectedInteractable = null;
     }
+
+    private void AddIndex()
+    {
+        _index++;
+
+        if (_index == _previousPositions.Length) _index = 0;
+    }
     
     private void Init()
     {
         _index = 0;
+        _lineRenderer.positionCount = 20;
 
         for (int i = 0; i < _previousPositions.Length; i++)
         {
