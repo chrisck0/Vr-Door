@@ -1,22 +1,40 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
-using UnityEngine.XR.Interaction.Toolkit.UI.BodyUI;
 
-public class NearFarInteractor : MonoBehaviour
+public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInteractor, IActivateInteractor
 {
     [SerializeField] private LineRenderer _lineRenderer;
     [SerializeField] private LayerMask _layerMask;
     [SerializeField] private InputActionReference _gripInput;
-    private Transform _hoveredInteractable;
-    private Transform _selectedInteractable;
+    [SerializeField] private InputActionReference _triggerInput;
+    private IHoverInteractable _hoveredInteractable;
+    private ISelectInteractable _selectedInteractable;
+    private IActivateInteractable _activatedInteractable;
     private Vector3 _controllerFrontOffset => _lineRenderer.transform.position - transform.position;
     private Vector3[] _previousPositions = new Vector3[10];
     private int _index;
+    private HoverEnterEventArgs _hoverEnterEventArgs = new();
+    private HoverExitEventArgs _hoverExitEventArgs = new();
+    private SelectEnterEventArgs _selectEnterEventArgs = new();
+    private SelectExitEventArgs _selectExitEventArgs = new();
+
+    public Transform Transform => transform;
+    public event Action<HoverEnterEventArgs> HoverEntered;
+    public event Action<HoverExitEventArgs> HoverExited;
+    public event Action<SelectEnterEventArgs> SelectEntered;
+    public event Action<SelectExitEventArgs> SelectExited;
+    public event Action Activated;
+    public event Action Deactivated;
+
+    public ISelectInteractable SelectedInteractable => _selectedInteractable;
+    public bool HasSelection => _selectedInteractable != null;
+
 
     private void OnEnable()
     {
         Init();
+        SetColor(Color.red, Color.red);
         BindInputActions();
     }
 
@@ -34,13 +52,18 @@ public class NearFarInteractor : MonoBehaviour
 
         if (!Physics.Raycast(ray, out RaycastHit hit, 10f, _layerMask))
         {
-            SetColor(Color.red, Color.red);
-            _hoveredInteractable = null;
+            if (_hoveredInteractable != null)
+            {
+                OnHoverExited(_hoverExitEventArgs);
+                _hoveredInteractable = null;
+            }
+
             return;
         }
 
-        SetColor(Color.white, Color.white);
-        _hoveredInteractable = hit.collider.transform;
+        _hoveredInteractable = hit.collider.GetComponent<IHoverInteractable>();
+        OnHoverEntered(_hoverEnterEventArgs);
+
     }
 
     private void ShowLaser()
@@ -48,7 +71,7 @@ public class NearFarInteractor : MonoBehaviour
         Vector3 startPosition = _lineRenderer.transform.position;
         Vector3 endPosition = _lineRenderer.transform.position + transform.forward * 2f;
 
-        if (_hoveredInteractable != null) endPosition = _hoveredInteractable.transform.position;
+        if (_hoveredInteractable != null) endPosition = _hoveredInteractable.Transform.position;
 
         _previousPositions[_index] = endPosition;
 
@@ -88,29 +111,52 @@ public class NearFarInteractor : MonoBehaviour
         _lineRenderer.colorGradient = gradient;
     }
 
-    private void Grip(InputAction.CallbackContext context)
+    private void GripPerformed(InputAction.CallbackContext context)
     {
         if (_hoveredInteractable == null) return;
 
-        IInteractable interactable = _hoveredInteractable.GetComponent<IInteractable>();
+        _selectedInteractable = _hoveredInteractable.Transform.GetComponent<ISelectInteractable>();
 
-        if (interactable == null) return;
+        if (_selectedInteractable == null) return;
 
-        _hoveredInteractable.GetComponent<GrabInteractable>().Grip();
-        _hoveredInteractable.SetParent(transform);
-        interactable.GrabPoint.GetLocalPositionAndRotation(out Vector3 localPosition, out Quaternion localRotation);
-        _hoveredInteractable.SetLocalPositionAndRotation(-localPosition + _controllerFrontOffset, localRotation);
+        OnSelectEntered(_selectEnterEventArgs);
 
-        _selectedInteractable = _hoveredInteractable;
+        _hoveredInteractable.Transform.SetParent(transform);
+        _selectedInteractable.SelectPoint.GetLocalPositionAndRotation(out Vector3 localPosition, out Quaternion localRotation);
+        _hoveredInteractable.Transform.SetLocalPositionAndRotation(-localPosition + _controllerFrontOffset, localRotation);
     }
 
-    private void Drop(InputAction.CallbackContext context)
+    private void GripCanceled(InputAction.CallbackContext context)
     {
         if (_selectedInteractable == null) return;
 
-        _selectedInteractable.SetParent(null);
-        _selectedInteractable.GetComponent<GrabInteractable>().Drop();
+        _selectedInteractable.Transform.SetParent(null);
+
+        _selectEnterEventArgs.InteractableObject = _selectedInteractable;
+        _selectEnterEventArgs.InteractorObject = this;
+        _selectedInteractable.OnSelectExited(_selectExitEventArgs);
+
         _selectedInteractable = null;
+    }
+
+    private void TriggerPerformed(InputAction.CallbackContext context)
+    {
+        if (_selectedInteractable == null) return;
+
+        _activatedInteractable = _selectedInteractable.Transform.GetComponent<IActivateInteractable>();
+
+        if (_activatedInteractable == null) return;
+
+        OnActivated();
+    }
+
+    private void TriggerCanceled(InputAction.CallbackContext context)
+    {
+        if (_activatedInteractable == null) return;
+
+        OnDeactivated();
+
+        _activatedInteractable = null;
     }
 
     private void AddIndex()
@@ -131,15 +177,73 @@ public class NearFarInteractor : MonoBehaviour
         }
     }
 
+    private void InitEventArgs(BaseInteractionEventArgs baseInteractionEventArgs, IInteractable interactable)
+    {
+        baseInteractionEventArgs.InteractorObject = this;
+        baseInteractionEventArgs.InteractableObject = interactable;
+    }
+
     private void BindInputActions()
     {
-        _gripInput.action.performed += Grip;
-        _gripInput.action.canceled += Drop;
+        _gripInput.action.performed += GripPerformed;
+        // _gripInput.action.canceled += GripCanceled;
+        _triggerInput.action.performed += TriggerPerformed;
+        _triggerInput.action.canceled += TriggerCanceled;
     }
 
     private void UnbindInputActions()
     {
-        _gripInput.action.performed -= Grip;
-        _gripInput.action.canceled -= Drop;
+        _gripInput.action.performed -= GripPerformed;
+        // _gripInput.action.canceled -= GripCanceled;
+        _triggerInput.action.performed -= TriggerPerformed;
+        _triggerInput.action.canceled -= TriggerCanceled;
+    }
+
+    public void OnHoverEntered(HoverEnterEventArgs hoverEnterEventArgs)
+    {
+        InitEventArgs(hoverEnterEventArgs, _hoveredInteractable);
+        _hoveredInteractable.OnHoverEntered(hoverEnterEventArgs);
+
+        SetColor(Color.white, Color.white);
+
+        HoverEntered?.Invoke(hoverEnterEventArgs);
+    }
+
+    public void OnHoverExited(HoverExitEventArgs hoverExitEventArgs)
+    {
+        InitEventArgs(hoverExitEventArgs, _hoveredInteractable);
+        _hoveredInteractable.OnHoverExited(hoverExitEventArgs);
+
+        SetColor(Color.red, Color.red);
+
+        HoverExited?.Invoke(hoverExitEventArgs);
+    }
+
+    public void OnSelectEntered(SelectEnterEventArgs selectEnterEventArgs)
+    {
+        InitEventArgs(selectEnterEventArgs, _selectedInteractable);
+        _selectedInteractable.OnSelectEntered(selectEnterEventArgs);
+
+        SelectEntered?.Invoke(selectEnterEventArgs);
+    }
+
+    public void OnSelectExited(SelectExitEventArgs selectExitEventArgs)
+    {
+        InitEventArgs(selectExitEventArgs, _selectedInteractable);
+        _selectedInteractable.OnSelectExited(selectExitEventArgs);
+
+        SelectExited?.Invoke(selectExitEventArgs);
+    }
+
+    public void OnActivated()
+    {
+        _activatedInteractable.OnActivated();
+        Activated?.Invoke();
+    }
+
+    public void OnDeactivated()
+    {
+        _activatedInteractable.OnDeactivated();
+        Deactivated?.Invoke();
     }
 }

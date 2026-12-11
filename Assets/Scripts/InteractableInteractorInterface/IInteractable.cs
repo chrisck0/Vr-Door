@@ -2,5 +2,5 @@ using UnityEngine;
 
 public interface IInteractable
 {
-    public Transform GrabPoint { get; }
+    public Transform Transform { get; }
 }

@@ -16,6 +16,8 @@
 *.log
 /Assets/Imports/
 /Assets/Imports.meta
+/Assets/Samples/
+/Assets/Samples.meta
 
 # Memory Profiler generated files
 # MemoryCaptures can get excessive in size
