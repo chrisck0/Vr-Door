@@ -1272,6 +1272,10 @@ PrefabInstance:
       propertyPath: _oppositeCamera
       value: 
       objectReference: {fileID: 1410122006}
+    - target: {fileID: 5117798245718713379, guid: 0288e6c345304de4b8ff640bc7c5e126, type: 3}
+      propertyPath: _transportableLayerMask.m_Bits
+      value: 256
+      objectReference: {fileID: 0}
     - target: {fileID: 6612018080821652806, guid: 0288e6c345304de4b8ff640bc7c5e126, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.381
@@ -1315,6 +1319,14 @@ PrefabInstance:
     - target: {fileID: 7968452426000762667, guid: 0288e6c345304de4b8ff640bc7c5e126, type: 3}
       propertyPath: m_Name
       value: PortalFirst
+      objectReference: {fileID: 0}
+    - target: {fileID: 8075411321507030243, guid: 0288e6c345304de4b8ff640bc7c5e126, type: 3}
+      propertyPath: m_Size.z
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8075411321507030243, guid: 0288e6c345304de4b8ff640bc7c5e126, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2199,8 +2211,9 @@ GameObject:
   - component: {fileID: 1701107063}
   - component: {fileID: 1701107062}
   - component: {fileID: 1701107061}
+  - component: {fileID: 1701107065}
   - component: {fileID: 1701107064}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: XR Origin (VR)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2255,8 +2268,35 @@ Transform:
   - {fileID: 504820648}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!143 &1701107064
-CharacterController:
+--- !u!54 &1701107064
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701107060}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 80
+  m_CollisionDetection: 0
+--- !u!65 &1701107065
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2270,16 +2310,12 @@ CharacterController:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 1.1176
-  m_Radius: 0.1
-  m_SlopeLimit: 45
-  m_StepOffset: 0.3
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0.6, z: 0}
+  m_Size: {x: 0.1, y: 1.1176, z: 0.1}
+  m_Center: {x: 0, y: 0.5588, z: 0}
 --- !u!1 &1710847502
 GameObject:
   m_ObjectHideFlags: 0
@@ -2341,7 +2377,7 @@ Transform:
   m_GameObject: {fileID: 1773243567}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.216, y: 1.1176, z: -2.571}
+  m_LocalPosition: {x: 0, y: 1.1176, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2529,6 +2565,10 @@ PrefabInstance:
       propertyPath: _oppositeCamera
       value: 
       objectReference: {fileID: 1035904972}
+    - target: {fileID: 3077887004389527182, guid: db7d9c9be46c5264c8235d21e391243f, type: 3}
+      propertyPath: _transportableLayerMask.m_Bits
+      value: 256
+      objectReference: {fileID: 0}
     - target: {fileID: 6612018080821652806, guid: db7d9c9be46c5264c8235d21e391243f, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.887
@@ -2572,6 +2612,14 @@ PrefabInstance:
     - target: {fileID: 7968452426000762667, guid: db7d9c9be46c5264c8235d21e391243f, type: 3}
       propertyPath: m_Name
       value: PortalSecond
+      objectReference: {fileID: 0}
+    - target: {fileID: 8075411321507030243, guid: db7d9c9be46c5264c8235d21e391243f, type: 3}
+      propertyPath: m_Size.z
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8075411321507030243, guid: db7d9c9be46c5264c8235d21e391243f, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
