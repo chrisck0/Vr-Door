@@ -369,3 +369,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Portal
   _portalInside: {fileID: 3367573671430086445}
+  _camera: {fileID: 8000176686094449316}
+  _mainCamera: {fileID: 0}
