@@ -46,9 +46,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NearFarInteractor
   _lineRenderer: {fileID: 4033270987348344894}
-  _layerMask:
+  _interactableLayerMask:
     serializedVersion: 2
     m_Bits: 64
+  _uiLayerMask:
+    serializedVersion: 2
+    m_Bits: 32
+  _gripInput: {fileID: 0}
+  _triggerInput: {fileID: 0}
 --- !u!1 &7481814241383953477
 GameObject:
   m_ObjectHideFlags: 0

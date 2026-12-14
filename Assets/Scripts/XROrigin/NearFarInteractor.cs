@@ -1,16 +1,20 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInteractor, IActivateInteractor
 {
     [SerializeField] private LineRenderer _lineRenderer;
-    [SerializeField] private LayerMask _layerMask;
+    [SerializeField] private LayerMask _interactableLayerMask;
+    [SerializeField] private LayerMask _uiLayerMask;
     [SerializeField] private InputActionReference _gripInput;
     [SerializeField] private InputActionReference _triggerInput;
     private IHoverInteractable _hoveredInteractable;
     private ISelectInteractable _selectedInteractable;
     private IActivateInteractable _activatedInteractable;
+    private XRButton _hoveredButton;
+    private XRButton _selectedButton;
     private Vector3 _controllerFrontOffset => _lineRenderer.transform.position - transform.position;
     private Vector3[] _previousPositions = new Vector3[10];
     private int _index;
@@ -27,9 +31,13 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     public event Action Activated;
     public event Action Deactivated;
 
+    public event Action ButtonHoverEntered;
+    public event Action ButtonHoverExited;
+    public event Action ButtonSelectEntered;
+    public event Action ButtonSelectExited;
+
     public ISelectInteractable SelectedInteractable => _selectedInteractable;
     public bool HasSelection => _selectedInteractable != null;
-
 
     private void OnEnable()
     {
@@ -50,20 +58,47 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     {
         Ray ray = new Ray(transform.position, transform.forward);
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, 10f, _layerMask))
+        float interactableDistance = float.MaxValue;
+        float uiDistance = float.MaxValue;
+
+        if (Physics.Raycast(ray, out RaycastHit interactableHit, 10f, _interactableLayerMask))
+        {
+            Debug.Log($"Interactable Hit {interactableHit.collider.name}");
+            _hoveredInteractable = interactableHit.collider.GetComponent<IHoverInteractable>();
+            OnHoverEntered(_hoverEnterEventArgs);
+            interactableDistance = interactableHit.distance;
+        }
+        else
         {
             if (_hoveredInteractable != null)
             {
                 OnHoverExited(_hoverExitEventArgs);
                 _hoveredInteractable = null;
             }
-
-            return;
         }
 
-        _hoveredInteractable = hit.collider.GetComponent<IHoverInteractable>();
-        OnHoverEntered(_hoverEnterEventArgs);
+        // 버튼 UI
+        if (Physics.Raycast(ray, out RaycastHit uiHit, 10f, _uiLayerMask))
+        {
+            Debug.Log($"UI Hit {uiHit.collider.name}");
+            _hoveredButton = uiHit.collider.GetComponent<XRButton>();
+            OnButtonHoverEntered();
+            uiDistance = uiHit.distance;
+        }
+        else
+        {
+            if (_hoveredButton != null)
+            {
+                OnButtonHoverExited();
+                _hoveredButton = null;
+            }
+        }
 
+        if (_hoveredButton != null && _hoveredInteractable != null)
+        {
+            if (interactableDistance < uiDistance) _hoveredButton = null;
+            else _hoveredInteractable = null;
+        }
     }
 
     private void ShowLaser()
@@ -141,22 +176,34 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
 
     private void TriggerPerformed(InputAction.CallbackContext context)
     {
-        if (_selectedInteractable == null) return;
+        if (_selectedInteractable != null)
+        {
+            _activatedInteractable = _selectedInteractable.Transform.GetComponent<IActivateInteractable>();
 
-        _activatedInteractable = _selectedInteractable.Transform.GetComponent<IActivateInteractable>();
+            if (_activatedInteractable != null) OnActivated();
+        }
+        
+        if (_hoveredButton != null)
+        {
+            _selectedButton = _hoveredButton.Transform.GetComponent<XRButton>();
 
-        if (_activatedInteractable == null) return;
-
-        OnActivated();
+            if (_selectedButton != null) OnButtonSelectEntered();
+        }
     }
 
     private void TriggerCanceled(InputAction.CallbackContext context)
     {
-        if (_activatedInteractable == null) return;
+        if (_activatedInteractable != null)
+        {
+            OnDeactivated();
+            _activatedInteractable = null;
+        }
 
-        OnDeactivated();
-
-        _activatedInteractable = null;
+        if (_selectedButton != null)
+        {
+            OnButtonSelectExited();
+            _selectedButton = null;
+        }
     }
 
     private void AddIndex()
@@ -245,5 +292,29 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     {
         _activatedInteractable.OnDeactivated();
         Deactivated?.Invoke();
+    }
+
+    public void OnButtonHoverEntered()
+    {
+        _hoveredButton.OnHoverEntered();
+        ButtonHoverEntered?.Invoke();
+    }
+
+    public void OnButtonHoverExited()
+    {
+        _hoveredButton.OnHoverExited();
+        ButtonHoverExited?.Invoke();
+    }
+
+    public void OnButtonSelectEntered()
+    {
+        _hoveredButton.OnSelectEntered();
+        ButtonSelectEntered?.Invoke();
+    }
+
+    public void OnButtonSelectExited()
+    {
+        _hoveredButton.OnSelectExited();
+        ButtonSelectExited?.Invoke();
     }
 }

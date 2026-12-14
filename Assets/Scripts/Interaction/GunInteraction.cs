@@ -6,6 +6,7 @@ public class GunInteraction : MonoBehaviour
     [SerializeField] private LayerMask _targetableLayerMask;
     [SerializeField] private Portal[] _portals;
     [SerializeField] private LineRenderer _lineRenderer;
+    [SerializeField] private float _range;
     private bool _isGrabbed => _interactable.IsGrabbed;
     private int _index;
     private Transform _targetTransform;
@@ -28,18 +29,22 @@ public class GunInteraction : MonoBehaviour
 
         Ray ray = new Ray(transform.position, transform.forward);
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, 10f, _targetableLayerMask))
+        if (Physics.Raycast(ray, out RaycastHit hit, _range))
         {
-            _targetTransform = null;
-            SetColor(Color.darkRed, Color.darkRed);
+            LayerMask targetLayer = 1 << hit.collider.gameObject.layer;
 
-            return;
+            if ((targetLayer & _targetableLayerMask) != 0)
+            {
+                SetColor(Color.darkBlue, Color.darkBlue);
+                _targetTransform = hit.transform;
+                _targetHitPosition = hit.point;
+                _targetNormal = hit.normal;
+                return;
+            }
         }
 
-        SetColor(Color.darkBlue, Color.darkBlue);
-        _targetTransform = hit.transform;
-        _targetHitPosition = hit.point;
-        _targetNormal = hit.normal;
+        _targetTransform = null;
+        SetColor(Color.darkRed, Color.darkRed);
     }
 
     private void ShowLaser()
@@ -47,7 +52,7 @@ public class GunInteraction : MonoBehaviour
         if (!_isGrabbed) return;
 
         Vector3 startPosition = _lineRenderer.transform.position;
-        Vector3 endPosition = _lineRenderer.transform.position + transform.forward * 2f;
+        Vector3 endPosition = _lineRenderer.transform.position + transform.forward * _range;
 
         _lineRenderer.SetPosition(0, startPosition);
         _lineRenderer.SetPosition(1, endPosition);
