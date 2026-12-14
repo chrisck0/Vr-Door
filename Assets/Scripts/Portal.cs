@@ -15,7 +15,8 @@ public class Portal : MonoBehaviour
         LayerMask colliderLayerMask = 1 << collider.gameObject.layer;
         if ((colliderLayerMask & _transportableLayerMask) != 0)
         {
-            collider.transform.position = _oppositeCamera.transform.position + _oppositeCamera.transform.forward * 1f;
+            Vector3 hitOffset = collider.transform.position - transform.position;
+            collider.transform.position = _oppositeCamera.transform.position + hitOffset + _oppositeCamera.transform.forward * 2.2f;
             collider.transform.forward = new Vector3(
                 _oppositeCamera.transform.forward.x,
                 0f,
@@ -26,7 +27,9 @@ public class Portal : MonoBehaviour
 
     private void Update()
     {
-        _oppositeCamera.transform.forward = _camera.transform.position - _mainCamera.transform.position;
+        Vector3 distance = _camera.transform.position - _mainCamera.transform.position;
+
+        _oppositeCamera.transform.forward = distance;
         _oppositeCamera.transform.forward = new Vector3(
             _oppositeCamera.transform.forward.x,
             -_oppositeCamera.transform.forward.y,

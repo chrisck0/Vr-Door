@@ -6,6 +6,7 @@ public class MoveProvider : MonoBehaviour
     [SerializeField] private Transform _xrOrigin;
     [SerializeField] private Transform _cameraTransform;
     [SerializeField] private InputActionReference _locomotionMoveInput;
+    [SerializeField] private Rigidbody _rigidbody;
     [SerializeField] private float _moveSpeed;
 
     private void Update()
@@ -18,6 +19,10 @@ public class MoveProvider : MonoBehaviour
         Vector2 moveInput = _locomotionMoveInput.action.ReadValue<Vector2>();
         Vector3 moveDirection = (_cameraTransform.forward * moveInput.y + _cameraTransform.right * moveInput.x);
 
-        _xrOrigin.position += new Vector3(moveDirection.x, 0f, moveDirection.z) * _moveSpeed * Time.deltaTime;
+        _rigidbody.linearVelocity = new Vector3(
+            moveDirection.x * _moveSpeed, 
+            _rigidbody.linearVelocity.y, 
+            moveDirection.z * _moveSpeed
+            );
     }
 }

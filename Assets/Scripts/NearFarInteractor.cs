@@ -34,7 +34,7 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     private void OnEnable()
     {
         Init();
-        SetColor(Color.red, Color.red);
+        SetColor(Color.white, Color.white);
         BindInputActions();
     }
 
@@ -69,11 +69,11 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     private void ShowLaser()
     {
         Vector3 startPosition = _lineRenderer.transform.position;
-        Vector3 endPosition = _lineRenderer.transform.position + transform.forward * 2f;
+        Vector3 endLocalPosition = transform.forward * 2f;
 
-        if (_hoveredInteractable != null) endPosition = _hoveredInteractable.Transform.position;
+        if (_hoveredInteractable != null) endLocalPosition = _hoveredInteractable.Transform.position - startPosition;
 
-        _previousPositions[_index] = endPosition;
+        _previousPositions[_index] = endLocalPosition;
 
         if (_selectedInteractable != null)
         {
@@ -92,10 +92,10 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
 
         for (int i = startIndex; i < _lineRenderer.positionCount; i++)
         {
-            Vector3 p1 = Vector3.Lerp(startPosition, Vector3.Lerp(startPosition, endPosition, 0.5f), (float)(i - startIndex) / (_lineRenderer.positionCount - startIndex));
-            Vector3 p2 = Vector3.Lerp(Vector3.Lerp(startPosition, endPosition, 0.5f), _previousPositions[(_index + 1) % _previousPositions.Length], (float)(i - startIndex) / (_lineRenderer.positionCount - startIndex));
+            Vector3 p1 = Vector3.Lerp(Vector3.zero, Vector3.Lerp(Vector3.zero, endLocalPosition, 0.5f), (float)(i - startIndex) / (_lineRenderer.positionCount - startIndex));
+            Vector3 p2 = Vector3.Lerp(Vector3.Lerp(Vector3.zero, endLocalPosition, 0.5f), _previousPositions[(_index + 1) % _previousPositions.Length], (float)(i - startIndex) / (_lineRenderer.positionCount - startIndex));
 
-            _lineRenderer.SetPosition(i, Vector3.Lerp(p1, p2, (float)(i - startIndex) / (_lineRenderer.positionCount - startIndex)));
+            _lineRenderer.SetPosition(i, Vector3.Lerp(p1, p2, (float)(i - startIndex) / (_lineRenderer.positionCount - startIndex)) + startPosition);
         }
 
         AddIndex();
@@ -106,7 +106,7 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
         Gradient gradient = new Gradient();
         gradient.SetKeys(
             new GradientColorKey[] { new GradientColorKey(startColor, 0.0f), new GradientColorKey(endColor, 1.0f) },
-            new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(0.5f, 1.0f) }
+            new GradientAlphaKey[] { new GradientAlphaKey(0.3f, 0.0f), new GradientAlphaKey(0.1f, 1.0f) }
         );
         _lineRenderer.colorGradient = gradient;
     }
@@ -204,7 +204,7 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
         InitEventArgs(hoverEnterEventArgs, _hoveredInteractable);
         _hoveredInteractable.OnHoverEntered(hoverEnterEventArgs);
 
-        SetColor(Color.white, Color.white);
+        SetColor(Color.blue, Color.white);
 
         HoverEntered?.Invoke(hoverEnterEventArgs);
     }
@@ -214,7 +214,7 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
         InitEventArgs(hoverExitEventArgs, _hoveredInteractable);
         _hoveredInteractable.OnHoverExited(hoverExitEventArgs);
 
-        SetColor(Color.red, Color.red);
+        SetColor(Color.white, Color.white);
 
         HoverExited?.Invoke(hoverExitEventArgs);
     }

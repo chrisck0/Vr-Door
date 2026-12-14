@@ -140,7 +140,7 @@ Transform:
   m_GameObject: {fileID: 7936559197136625405}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -179,13 +179,13 @@ Camera:
     height: 1
   near clip plane: 0.01
   far clip plane: 1000
-  field of view: 60
+  field of view: 90
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 1015
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 8400000, guid: 95db671d7360f4e469b1fb91c65cc8b3, type: 2}
   m_TargetDisplay: 0
@@ -254,7 +254,7 @@ GameObject:
   - component: {fileID: 5963712222760432680}
   - component: {fileID: 8075411321507030243}
   - component: {fileID: 3077887004389527182}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: PortalSecond
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -271,7 +271,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.4093212, y: 2.4496553, z: 0.1}
+  m_LocalScale: {x: 1.5, y: 2.5, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4405619189105479127}
@@ -350,12 +350,12 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1, y: 1, z: 6}
+  m_Center: {x: 0, y: 0, z: 3}
 --- !u!114 &3077887004389527182
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -370,4 +370,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Portal
   _portalInside: {fileID: 3367573671430086445}
   _camera: {fileID: 8000176686094449316}
-  _mainCamera: {fileID: 0}
+  _oppositeCamera: {fileID: 0}
+  _transportableLayerMask:
+    serializedVersion: 2
+    m_Bits: 256
