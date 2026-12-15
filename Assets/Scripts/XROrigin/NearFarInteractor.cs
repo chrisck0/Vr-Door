@@ -138,7 +138,7 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     private void ShowLaser()
     {
         Vector3 startPosition = _lineRenderer.transform.position;
-        Vector3 endLocalPosition = transform.forward * 2f;
+        Vector3 endLocalPosition = transform.forward * _rayDistance;
 
         if (_hoveredInteractable != null) endLocalPosition = _hoveredInteractable.Transform.position - startPosition;
 
