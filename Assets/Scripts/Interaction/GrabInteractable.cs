@@ -5,6 +5,7 @@ public class GrabInteractable : MonoBehaviour, IHoverInteractable, ISelectIntera
 {
     [SerializeField] private Transform _grabPoint;
     private Rigidbody _rigidbody;
+    private Collider _collider;
     private bool _useGravity;
     private bool _isKinematic;
     private bool _isGrabbed;
@@ -30,6 +31,7 @@ public class GrabInteractable : MonoBehaviour, IHoverInteractable, ISelectIntera
     {
         if (_grabPoint == null) _grabPoint = transform;
         _rigidbody = GetComponent<Rigidbody>();
+        _collider = GetComponent<Collider>();
     }
 
     public void OnFirstHoverEntered(HoverEnterEventArgs hoverEnterEventArgs)
@@ -71,6 +73,7 @@ public class GrabInteractable : MonoBehaviour, IHoverInteractable, ISelectIntera
         if (_isGrabbed) return;
 
         _isGrabbed = true;
+        _collider.enabled = false;
         OnFirstSelectEntered(selectEnterEventArgs);
         SelectEntered?.Invoke(selectEnterEventArgs);
     }
@@ -80,6 +83,7 @@ public class GrabInteractable : MonoBehaviour, IHoverInteractable, ISelectIntera
         if (!_isGrabbed) return;
 
         _isGrabbed = false;
+        _collider.enabled = true;
         OnLastSelectExited(selectExitEventArgs);
         SelectExited?.Invoke(selectExitEventArgs);
     }

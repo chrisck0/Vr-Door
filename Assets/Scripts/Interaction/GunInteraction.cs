@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class GunInteraction : MonoBehaviour
@@ -12,6 +13,8 @@ public class GunInteraction : MonoBehaviour
     private Transform _targetTransform;
     private Vector3 _targetHitPosition;
     private Vector3 _targetNormal;
+    private float _portalHalfX => _portals[0].transform.localScale.x / 2;
+    private float _portalHalfY => _portals[0].transform.localScale.y / 2;
 
     private void Awake() => Init();
     private void OnEnable() => BindInteractableEvents();
@@ -33,7 +36,7 @@ public class GunInteraction : MonoBehaviour
         {
             LayerMask targetLayer = 1 << hit.collider.gameObject.layer;
 
-            if ((targetLayer & _targetableLayerMask) != 0)
+            if ((targetLayer & _targetableLayerMask) != 0 && (CheckCanCreatePortal(hit)))
             {
                 SetColor(Color.darkBlue, Color.darkBlue);
                 _targetTransform = hit.transform;
@@ -66,6 +69,40 @@ public class GunInteraction : MonoBehaviour
             new GradientAlphaKey[] { new GradientAlphaKey(0.7f, 0.0f), new GradientAlphaKey(0.7f, 1.0f) }
         );
         _lineRenderer.colorGradient = gradient;
+    }
+
+    private bool CheckCanCreatePortal(RaycastHit hit)
+    {
+        Debug.Log($"Bounds Min {hit.collider.bounds.min} Max {hit.collider.bounds.max} Hit Point {hit.point} Normal {hit.normal}");
+        Vector3 normal = hit.normal;
+
+        if (normal.x == 1 || normal.x == -1)
+        {
+            if (hit.point.y >= hit.collider.bounds.min.y + _portalHalfY &&
+                hit.point.y <= hit.collider.bounds.max.y - _portalHalfY &&
+                hit.point.z >= hit.collider.bounds.min.z + _portalHalfX &&
+                hit.point.z <= hit.collider.bounds.max.z - _portalHalfX)
+                return true;
+        }
+        else if (normal.y == 1 || normal.y == -1)
+        {
+            if (hit.point.x >= hit.collider.bounds.min.x + _portalHalfX &&
+                hit.point.x <= hit.collider.bounds.max.x - _portalHalfX &&
+                hit.point.z >= hit.collider.bounds.min.z + _portalHalfY &&
+                hit.point.z <= hit.collider.bounds.max.z - _portalHalfY)
+                return true;
+        }
+        else if (normal.z == 1 || normal.z == -1)
+        {
+            Debug.Log($"MinX {hit.collider.bounds.min.x + _portalHalfX} MaxX {hit.collider.bounds.max.x - _portalHalfX}");
+            Debug.Log($"MinY {hit.collider.bounds.min.y + _portalHalfY} MaxY {hit.collider.bounds.max.y - _portalHalfY}");
+            if (hit.point.x >= hit.collider.bounds.min.x + _portalHalfX &&
+                hit.point.x <= hit.collider.bounds.max.x - _portalHalfX &&
+                hit.point.y >= hit.collider.bounds.min.y + _portalHalfY &&
+                hit.point.y <= hit.collider.bounds.max.y - _portalHalfY)
+                return true;
+        }
+        return false;
     }
 
     private void CreatePortal()

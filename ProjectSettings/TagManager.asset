@@ -12,11 +12,11 @@ TagManager:
   - Water
   - UI
   - Interactable
-  - Target
+  - PortalTarget
   - Character
   - PortalFirst
   - PortalSecond
-  - 
+  - Line
   - 
   - 
   - 
