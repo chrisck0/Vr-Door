@@ -29,7 +29,7 @@ public class Portal : MonoBehaviour
                 );
 
             collider.attachedRigidbody.linearVelocity =
-                _oppositeCamera.transform.forward * speed * _dampingRatio;
+                _oppositeCamera.transform.forward * speed  * _dampingRatio;
             Debug.Log(collider.attachedRigidbody.linearVelocity);
         }
     }
