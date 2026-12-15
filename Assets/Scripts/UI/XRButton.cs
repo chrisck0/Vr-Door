@@ -6,23 +6,32 @@ public class XRButton : MonoBehaviour
 {
     [SerializeField] private Button _button;
 
-    private Color _hoverColor = Color.gray9;
-    private Color _selectColor = Color.gray5;
+    private Color _baseColor = new Color(0f, 0f, 0f, 0.6f);
+    private Color _hoverColor = new Color(0f, 0f, 0f, 0.8f);
+    private Color _selectColor = new Color(0f, 0f, 0f, 1f);
     private bool _isHovered;
     private bool _isSelected;
 
     public Transform Transform => transform;
 
+    private void Awake() => _button.image.color = _baseColor; 
+
     public void OnHoverEntered()
     {
         _isHovered = true;
-        _button.image.color = _hoverColor;
+        if (!_isSelected)
+        {
+            _button.image.color = _hoverColor;
+        }
     }
 
     public void OnHoverExited()
     {
         _isHovered = false;
-        _button.image.color = Color.white;
+        if (!_isSelected)
+        {
+            _button.image.color = _baseColor;
+        }
     }
 
     public void OnSelectEntered()
@@ -42,7 +51,7 @@ public class XRButton : MonoBehaviour
         }
         else
         {
-            _button.image.color = Color.white;
+            _button.image.color = _baseColor;
         }
     }
 }
