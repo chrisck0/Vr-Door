@@ -374,3 +374,4 @@ MonoBehaviour:
   _transportableLayerMask:
     serializedVersion: 2
     m_Bits: 256
+  _dampingRatio: 0.8
