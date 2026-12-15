@@ -200,6 +200,18 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
 
     private void GripPerformed(InputAction.CallbackContext context)
     {
+        if (_selectedInteractable != null)
+        {
+            _selectedInteractable.Transform.SetParent(null);
+
+            _selectEnterEventArgs.InteractableObject = _selectedInteractable;
+            _selectEnterEventArgs.InteractorObject = this;
+            _selectedInteractable.OnSelectExited(_selectExitEventArgs);
+
+            _selectedInteractable = null;
+            return;
+        }
+
         if (_hoveredInteractable == null) return;
 
         _selectedInteractable = _hoveredInteractable.Transform.GetComponent<ISelectInteractable>();
@@ -211,19 +223,6 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
         _hoveredInteractable.Transform.SetParent(transform);
         _selectedInteractable.SelectPoint.GetLocalPositionAndRotation(out Vector3 localPosition, out Quaternion localRotation);
         _hoveredInteractable.Transform.SetLocalPositionAndRotation(-localPosition + _controllerFrontOffset, localRotation);
-    }
-
-    private void GripCanceled(InputAction.CallbackContext context)
-    {
-        if (_selectedInteractable == null) return;
-
-        _selectedInteractable.Transform.SetParent(null);
-
-        _selectEnterEventArgs.InteractableObject = _selectedInteractable;
-        _selectEnterEventArgs.InteractorObject = this;
-        _selectedInteractable.OnSelectExited(_selectExitEventArgs);
-
-        _selectedInteractable = null;
     }
 
     private void TriggerPerformed(InputAction.CallbackContext context)
@@ -285,7 +284,6 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     private void BindInputActions()
     {
         _gripInput.action.performed += GripPerformed;
-        // _gripInput.action.canceled += GripCanceled;
         _triggerInput.action.performed += TriggerPerformed;
         _triggerInput.action.canceled += TriggerCanceled;
     }
@@ -293,7 +291,6 @@ public class NearFarInteractor : MonoBehaviour, IHoverInteractor, ISelectInterac
     private void UnbindInputActions()
     {
         _gripInput.action.performed -= GripPerformed;
-        // _gripInput.action.canceled -= GripCanceled;
         _triggerInput.action.performed -= TriggerPerformed;
         _triggerInput.action.canceled -= TriggerCanceled;
     }
