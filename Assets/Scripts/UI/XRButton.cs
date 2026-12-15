@@ -6,8 +6,8 @@ public class XRButton : MonoBehaviour
 {
     [SerializeField] private Button _button;
 
-    private Color _baseColor = new Color(0f, 0f, 0f, 0.6f);
-    private Color _hoverColor = new Color(0f, 0f, 0f, 0.8f);
+    private Color _baseColor = new Color(0f, 0f, 0f, 0.7f);
+    private Color _hoverColor = new Color(0f, 0f, 0f, 0.9f);
     private Color _selectColor = new Color(0f, 0f, 0f, 1f);
     private bool _isHovered;
     private bool _isSelected;

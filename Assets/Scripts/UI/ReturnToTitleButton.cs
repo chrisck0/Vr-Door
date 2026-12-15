@@ -1,27 +1,26 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class HintButton : MonoBehaviour
+public class ReturnToTitleButton : MonoBehaviour
 {
     [SerializeField] private Button _button;
-    [SerializeField] private GameObject _hint;
 
     private void OnEnable() => BindButtonEvents();
     private void OnDisable() => UnbindButtonEvents();
 
-    private void ShowHint()
+    private void ReturnToTitle()
     {
-        _hint.SetActive(true);
-        gameObject.SetActive(false);
+        SceneManager.LoadScene(0);
     }
 
     private void BindButtonEvents()
     {
-        _button.onClick.AddListener(ShowHint);
+        _button.onClick.AddListener(ReturnToTitle);
     }
 
     private void UnbindButtonEvents()
     {
-        _button.onClick.RemoveListener(ShowHint);
+        _button.onClick.RemoveListener(ReturnToTitle);
     }
 }
