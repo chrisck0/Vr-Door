@@ -6,6 +6,7 @@ public class GunInteraction : MonoBehaviour
     [SerializeField] private GrabInteractable _interactable;
     [SerializeField] private LayerMask _targetableLayerMask;
     [SerializeField] private Portal[] _portals;
+    [SerializeField] private Vector3[] _normals;
     [SerializeField] private LineRenderer _lineRenderer;
     [SerializeField] private float _range;
     private bool _isGrabbed => _interactable.IsGrabbed;
@@ -73,29 +74,53 @@ public class GunInteraction : MonoBehaviour
 
     private bool CheckCanCreatePortal(RaycastHit hit)
     {
-        Debug.Log($"Bounds Min {hit.collider.bounds.min} Max {hit.collider.bounds.max} Hit Point {hit.point} Normal {hit.normal}");
         Vector3 normal = hit.normal;
 
-        if (normal.x == 1 || normal.x == -1)
+        int otherPortalIndex = (_index + 1) % _portals.Length;
+        Portal otherPortal = _portals[otherPortalIndex];
+
+        if (normal.x >= 0.99 || normal.x <= - 0.99)
         {
+            if (otherPortal.gameObject.activeSelf &&
+                (_normals[otherPortalIndex].x >= 0.99 || _normals[otherPortalIndex].x <= -0.99) &&
+                hit.point.y - otherPortal.transform.position.y <= _portalHalfY * 2 &&
+                hit.point.y - otherPortal.transform.position.y >= -_portalHalfY * 2 &&
+                hit.point.z - otherPortal.transform.position.z <= _portalHalfX * 2 &&
+                hit.point.z - otherPortal.transform.position.z >= -_portalHalfX * 2)
+                return false;
+
             if (hit.point.y >= hit.collider.bounds.min.y + _portalHalfY &&
                 hit.point.y <= hit.collider.bounds.max.y - _portalHalfY &&
                 hit.point.z >= hit.collider.bounds.min.z + _portalHalfX &&
                 hit.point.z <= hit.collider.bounds.max.z - _portalHalfX)
                 return true;
         }
-        else if (normal.y == 1 || normal.y == -1)
+        else if (normal.y >= 0.99 || normal.y <= -0.99)
         {
+            if (otherPortal.gameObject.activeSelf &&
+                (_normals[otherPortalIndex].y >= 0.99 || _normals[otherPortalIndex].y <= -0.99) &&
+                hit.point.x - otherPortal.transform.position.x <= _portalHalfX * 2 &&
+                hit.point.x - otherPortal.transform.position.x >= -_portalHalfX * 2 &&
+                hit.point.z - otherPortal.transform.position.z <= _portalHalfY * 2 &&
+                hit.point.z - otherPortal.transform.position.z >= -_portalHalfY * 2)
+                return false;
+
             if (hit.point.x >= hit.collider.bounds.min.x + _portalHalfX &&
                 hit.point.x <= hit.collider.bounds.max.x - _portalHalfX &&
                 hit.point.z >= hit.collider.bounds.min.z + _portalHalfY &&
                 hit.point.z <= hit.collider.bounds.max.z - _portalHalfY)
                 return true;
         }
-        else if (normal.z == 1 || normal.z == -1)
+        else if (normal.z >= 0.99 || normal.z <= -0.99)
         {
-            Debug.Log($"MinX {hit.collider.bounds.min.x + _portalHalfX} MaxX {hit.collider.bounds.max.x - _portalHalfX}");
-            Debug.Log($"MinY {hit.collider.bounds.min.y + _portalHalfY} MaxY {hit.collider.bounds.max.y - _portalHalfY}");
+            if (otherPortal.gameObject.activeSelf &&
+               (_normals[otherPortalIndex].z >= 0.99 || _normals[otherPortalIndex].z <= -0.99) &&
+               hit.point.x - otherPortal.transform.position.x <= _portalHalfX * 2 &&
+               hit.point.x - otherPortal.transform.position.x >= -_portalHalfX * 2 &&
+               hit.point.y - otherPortal.transform.position.y <= _portalHalfY * 2 &&
+               hit.point.y - otherPortal.transform.position.y >= -_portalHalfY * 2)
+                return false;
+
             if (hit.point.x >= hit.collider.bounds.min.x + _portalHalfX &&
                 hit.point.x <= hit.collider.bounds.max.x - _portalHalfX &&
                 hit.point.y >= hit.collider.bounds.min.y + _portalHalfY &&
@@ -110,6 +135,7 @@ public class GunInteraction : MonoBehaviour
         if (_targetTransform == null) return;
 
         Portal portal = _portals[_index];
+        _normals[_index] = _targetNormal;
         portal.gameObject.SetActive(true);
         portal.transform.position = _targetHitPosition;
         portal.transform.forward = _targetNormal;
@@ -149,6 +175,8 @@ public class GunInteraction : MonoBehaviour
             portal.gameObject.SetActive(false);
             portal.DeactivatePortal();
         }
+
+        _normals = new Vector3[_portals.Length];
     }
 
     private void BindInteractableEvents()
